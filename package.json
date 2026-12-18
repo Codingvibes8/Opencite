@@ -1,0 +1,30 @@
+{
+  "name": "opencite",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Open-source AI visibility and citation tracking for ChatGPT, Perplexity, Gemini, and Claude.",
+  "license": "MIT",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck",
+    "db:generate": "pnpm --filter @opencite/db db:generate",
+    "db:migrate": "pnpm --filter @opencite/db db:migrate",
+    "db:push": "pnpm --filter @opencite/db db:push",
+    "db:seed": "pnpm --filter @opencite/db db:seed",
+    "format": "prettier --write \"**/*.{ts,tsx,js,json,md,css}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,json,md,css}\""
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "prettier": "^3.6.2",
+    "tsx": "^4.23.16",
+    "turbo": "^2.11.17",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,11 @@
+autoInstallPeers: true
+strictPeerDependencies: false
+
+packages:
+  - "apps/*"
+  - "packages/*"
+
+onlyBuiltDependencies:
+  - "@tailwindcss/oxide"
+  - "esbuild"
+  - "sharp"

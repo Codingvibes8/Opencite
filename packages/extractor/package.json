@@ -1,0 +1,20 @@
+{
+  "name": "@opencite/extractor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "tsx --test src/extractor.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ai-sdk/google": "^4.0.146",
+    "@ai-sdk/openai": "^4.0.140",
+    "@opencite/engines": "workspace:*",
+    "ai": "^7.1.15",
+    "zod": "^4.6.7"
+  }
+}
