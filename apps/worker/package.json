@@ -1,0 +1,23 @@
+{
+  "name": "@opencite/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test src/*.test.ts"
+  },
+  "dependencies": {
+    "@opencite/db": "workspace:*",
+    "@opencite/engines": "workspace:*",
+    "@opencite/extractor": "workspace:*",
+    "dotenv": "^18.0.10",
+    "drizzle-orm": "^0.45.4",
+    "node-cron": "^4.6.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.3"
+  }
+}

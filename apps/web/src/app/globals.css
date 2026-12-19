@@ -1,0 +1,303 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-paper: #f4f2ec;
+  --color-paper-2: #eae7dd;
+  --color-surface: #fbfaf7;
+  --color-ink: #191815;
+  --color-ink-2: #55524a;
+  --color-ink-3: #8c887c;
+  --color-line: #e3dfd5;
+  --color-line-strong: #cec8ba;
+  --color-accent: #e2512a;
+  --color-accent-deep: #a43a1a;
+  --color-accent-soft: #fbe5dc;
+  --color-blue: #3157c4;
+  --color-blue-deep: #243f93;
+  --color-blue-soft: #e4e9fb;
+  --color-positive: #158060;
+  --color-positive-deep: #0e5c45;
+  --color-positive-soft: #def0e8;
+  --color-negative: #c4453a;
+  --color-negative-deep: #8f2c24;
+  --color-negative-soft: #fae2df;
+  --color-gold: #b7791f;
+  --color-gold-soft: #f6ecd8;
+  --color-night: #161512;
+  --color-night-2: #201f1b;
+  --color-night-3: #2c2a25;
+  --color-cream: #f3efe5;
+  --color-cream-2: #a39e90;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, monospace;
+
+  --animate-fade-up: oc-fade-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-in: oc-fade-in 0.25s ease-out both;
+  --animate-toast-in: oc-toast-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-pulse-ring: oc-pulse-ring 1.8s ease-out infinite;
+  --animate-bar-grow: oc-bar-grow 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes oc-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes oc-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes oc-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes oc-pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(226, 81, 42, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 7px rgba(226, 81, 42, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(226, 81, 42, 0);
+  }
+}
+
+@keyframes oc-bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background: #f5c9b8;
+    color: #3a1408;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-ink-3);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Scrollbars                                                          */
+/* ------------------------------------------------------------------ */
+
+.thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-strong) transparent;
+}
+
+.thin-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.thin-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--color-line-strong);
+  border-radius: 999px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Report markdown (react-markdown output for /r/[slug])               */
+/* ------------------------------------------------------------------ */
+
+.report-prose {
+  color: var(--color-ink);
+  font-size: 15px;
+  line-height: 1.72;
+}
+
+.report-prose > :first-child {
+  margin-top: 0;
+}
+
+.report-prose h1,
+.report-prose h2 {
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  color: var(--color-ink);
+  margin: 2rem 0 0.85rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-line);
+}
+
+.report-prose h3 {
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 1.6rem 0 0.5rem;
+}
+
+.report-prose h4 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 1.25rem 0 0.4rem;
+}
+
+.report-prose p {
+  margin: 0.8rem 0;
+  color: var(--color-ink-2);
+}
+
+.report-prose strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.report-prose a {
+  color: var(--color-accent-deep);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.report-prose ul,
+.report-prose ol {
+  margin: 0.85rem 0;
+  padding-left: 1.35rem;
+  color: var(--color-ink-2);
+}
+
+.report-prose ul {
+  list-style: disc;
+}
+
+.report-prose ol {
+  list-style: decimal;
+}
+
+.report-prose li {
+  margin: 0.45rem 0;
+  padding-left: 0.3rem;
+}
+
+.report-prose li::marker {
+  color: var(--color-ink-3);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.report-prose li > p {
+  margin: 0.25rem 0;
+}
+
+.report-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.1rem 0 1.4rem;
+  font-size: 13.5px;
+}
+
+.report-prose thead th {
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--color-ink-3);
+  padding: 0.55rem 0.8rem;
+  border-bottom: 1px solid var(--color-line-strong);
+  white-space: nowrap;
+}
+
+.report-prose tbody td {
+  padding: 0.68rem 0.8rem;
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-ink-2);
+  vertical-align: top;
+}
+
+.report-prose tbody td strong {
+  color: var(--color-ink);
+}
+
+.report-prose tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.report-prose blockquote {
+  margin: 1rem 0;
+  padding: 0.25rem 0 0.25rem 1rem;
+  border-left: 2px solid var(--color-accent);
+  color: var(--color-ink-2);
+}
+
+.report-prose hr {
+  border: 0;
+  border-top: 1px solid var(--color-line);
+  margin: 1.9rem 0 1rem;
+}
+
+.report-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--color-paper-2);
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+}
+
+.report-prose > p:last-child em {
+  color: var(--color-ink-3);
+  font-size: 13px;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: white;
+  }
+}

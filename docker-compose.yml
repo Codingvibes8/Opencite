@@ -1,0 +1,110 @@
+name: opencite
+
+# OpenCite self-hosted stack: Postgres 16 + one-shot migrations + web + worker.
+#
+#   cp .env.example .env     # add at least one BYOK engine key
+#   docker compose up -d     # builds images, migrates, starts web + worker
+#   docker compose exec web pnpm db:seed   # optional demo workspace
+#
+# Open http://localhost:3000 — the worker listens on http://localhost:4000 (health check).
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-opencite}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-opencite}
+      POSTGRES_DB: ${POSTGRES_DB:-opencite}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      # Bound to localhost so the database is never exposed publicly by default.
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\"",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+
+  # Applies packages/db/drizzle migrations, then exits. web and worker wait for it.
+  migrate:
+    build:
+      context: .
+      target: migrate
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-opencite}:${POSTGRES_PASSWORD:-opencite}@postgres:5432/${POSTGRES_DB:-opencite}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  web:
+    build:
+      context: .
+      target: web
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      worker:
+        condition: service_started
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-opencite}:${POSTGRES_PASSWORD:-opencite}@postgres:5432/${POSTGRES_DB:-opencite}
+      # Where the Next.js server reaches the worker for run triggers and polling.
+      WORKER_URL: http://worker:4000
+      # Optional shared secret for worker /run and /jobs (must match the worker).
+      WORKER_TRIGGER_TOKEN: ${WORKER_TRIGGER_TOKEN:-}
+      # White-label client reports (read at request time; restart web after changes).
+      NEXT_PUBLIC_AGENCY_NAME: ${NEXT_PUBLIC_AGENCY_NAME:-}
+      NEXT_PUBLIC_AGENCY_LOGO_URL: ${NEXT_PUBLIC_AGENCY_LOGO_URL:-}
+      NEXT_PUBLIC_AGENCY_WEBSITE: ${NEXT_PUBLIC_AGENCY_WEBSITE:-}
+      NEXT_PUBLIC_HIDE_OPENCITE_BRANDING: ${NEXT_PUBLIC_HIDE_OPENCITE_BRANDING:-}
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+
+  worker:
+    build:
+      context: .
+      target: worker
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-opencite}:${POSTGRES_PASSWORD:-opencite}@postgres:5432/${POSTGRES_DB:-opencite}
+      WORKER_HOST: 0.0.0.0
+      WORKER_PORT: 4000
+      WORKER_TRIGGER_TOKEN: ${WORKER_TRIGGER_TOKEN:-}
+      # ── Bring your own keys (at least one engine key; OpenAI or Gemini also
+      #    powers mention extraction). Engines without a key are skipped. ──────
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      PERPLEXITY_API_KEY: ${PERPLEXITY_API_KEY:-}
+      GOOGLE_GENERATIVE_AI_API_KEY: ${GOOGLE_GENERATIVE_AI_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      EXTRACTOR_PROVIDER: ${EXTRACTOR_PROVIDER:-}
+      EXTRACTOR_MODEL: ${EXTRACTOR_MODEL:-}
+      # ── Scheduling & tuning (safe defaults when left blank) ────────────────
+      RUN_CRON_ENABLED: ${RUN_CRON_ENABLED:-true}
+      RUN_CRON_SCHEDULE: ${RUN_CRON_SCHEDULE:-0 8 * * *}
+      RUN_CRON_TIMEZONE: ${RUN_CRON_TIMEZONE:-UTC}
+      RUN_ON_STARTUP: ${RUN_ON_STARTUP:-false}
+      RUN_CONCURRENCY: ${RUN_CONCURRENCY:-3}
+    ports:
+      # Worker HTTP API for debugging: GET http://localhost:4000/health
+      - "127.0.0.1:${WORKER_HOST_PORT:-4000}:4000"
+
+volumes:
+  pgdata:

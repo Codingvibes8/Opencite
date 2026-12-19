@@ -1,0 +1,30 @@
+# Dependencies (installed inside the image)
+node_modules
+**/node_modules
+.pnpm-store
+
+# Build output
+.next
+**/.next
+.turbo
+**/.turbo
+dist
+**/dist
+
+# Local env & secrets — pass configuration at runtime instead
+.env
+.env.*
+!.env.example
+
+# VCS / editors / OS
+.git
+.gitignore
+.idea
+.vscode
+.DS_Store
+Thumbs.db
+
+# Local data & logs
+pgdata
+coverage
+*.log
