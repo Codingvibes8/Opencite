@@ -9,7 +9,7 @@ ENV PNPM_HOME=/pnpm \
     PATH=/pnpm:$PATH \
     NEXT_TELEMETRY_DISABLED=1 \
     CI=true
-RUN npm install -g pnpm@10.28.0
+RUN npm install --fetch-retries=5 --fetch-retry-mintimeout=20000 --fetch-retry-maxtimeout=120000 -g pnpm@10.28.0
 WORKDIR /app
 
 # ---------------------------------------------------------------------------
